@@ -1,11 +1,11 @@
 const mongoose = require('mongoose');
 
-async function connectDB(uri) {
+async function connectDB(uri, options = {}) {
   if (!uri) {
     throw new Error('MONGO_URI is not configured');
   }
   mongoose.set('strictQuery', true);
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, options);
   return mongoose.connection;
 }
 

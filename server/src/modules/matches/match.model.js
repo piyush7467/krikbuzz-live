@@ -1,0 +1,70 @@
+const mongoose = require('mongoose');
+
+const matchSchema = new mongoose.Schema(
+  {
+    matchId: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+    },
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    teamA: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    teamB: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    status: {
+      type: String,
+      enum: ['scheduled', 'live', 'completed'],
+      default: 'live',
+      required: true,
+    },
+    isSimulated: {
+      type: Boolean,
+      default: false,
+      required: true,
+    },
+    currentInnings: {
+      type: Number,
+      default: 1,
+      min: 1,
+    },
+    lastSeq: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    score: {
+      runs: { type: Number, default: 0, min: 0 },
+      wickets: { type: Number, default: 0, min: 0, max: 10 },
+      legalBalls: { type: Number, default: 0, min: 0 },
+      overs: { type: String, default: '0.0' },
+      runRate: { type: Number, default: 0, min: 0 },
+    },
+    targetRuns: {
+      type: Number,
+      default: null,
+    },
+    striker: { type: String, default: '' },
+    nonStriker: { type: String, default: '' },
+    bowler: { type: String, default: '' },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+const Match = mongoose.model('Match', matchSchema);
+
+module.exports = Match;
+
