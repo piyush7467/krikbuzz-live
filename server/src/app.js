@@ -4,6 +4,10 @@ const cors = require('cors');
 const { env } = require('./config/env');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./modules/auth/auth.routes');
+const matchRoutes = require('./modules/matches/match.routes');
+const predictionRoutes = require('./modules/predictions/prediction.routes');
+const chatRoutes = require('./modules/chat/chat.routes');
+const aiRoutes = require('./modules/ai/ai.routes');
 
 function createApp() {
   const app = express();
@@ -22,6 +26,10 @@ function createApp() {
   });
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/matches', matchRoutes);
+  app.use('/api/matches/:id', predictionRoutes);
+  app.use('/api/matches/:id', chatRoutes);
+  app.use('/api/matches/:id', aiRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
