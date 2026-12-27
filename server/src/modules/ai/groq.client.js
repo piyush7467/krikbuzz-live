@@ -33,12 +33,17 @@ async function createChatCompletion({
   });
 
   try {
-    const completionPromise = client.chat.completions.create({
+    const payload = {
       model: env.groqModel,
       messages,
       temperature,
       max_completion_tokens: maxCompletionTokens,
-    });
+    };
+    if (env.groqModel.includes('gpt-oss')) {
+      payload.reasoning_effort = 'low';
+    }
+
+    const completionPromise = client.chat.completions.create(payload);
 
     const response = await Promise.race([completionPromise, timeoutPromise]);
     const content = response?.choices?.[0]?.message?.content;

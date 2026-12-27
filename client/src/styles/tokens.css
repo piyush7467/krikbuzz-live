@@ -1,0 +1,39 @@
+:root {
+  /* Deep Midnight Navy Surfaces */
+  --bg-canvas: #070d19;
+  --bg-surface: #0e1628;
+  --bg-elevated: #142038;
+  --bg-hover: #192844;
+
+  /* Cricket Green Primary Accent */
+  --accent-primary: #10b981;
+  --accent-primary-hover: #059669;
+  --accent-teal: #14b8a6;
+  --accent-soft: rgba(16, 185, 129, 0.12);
+
+  /* Typography */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Subtle Borders & Restrained Shadows */
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.24);
+  --shadow-card: 0 10px 30px -12px rgba(2, 6, 23, 0.7);
+
+  /* Semantic Status */
+  --status-success: #10b981;
+  --status-warning: #f59e0b;
+  --status-danger: #ef4444;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -16,4 +16,6 @@ All notable changes to Krikbuzz Live will be documented in this file.
 - Implemented over-by-over predictions (`0-5`, `6-10`, `11+`), server-side over locking, idempotent scoring (10/3/0 points), and privacy-safe leaderboard (`GET /api/matches/:id/leaderboard`).
 - Implemented Groq AI client (`groq.client.js`), asynchronous ball commentary (`commentary.service.js`), grounded Ask-the-Match (`POST /api/matches/:id/ask`), and moderated realtime Fan Chat (`GET/POST /api/matches/:id/chat`) with 5 msg / 10s rolling rate limit and HTTP 422 moderation blocking.
 - Verified all 9 backend test suites (29 tests) passing.
+- Built mobile-first React + Vite + Tailwind CSS frontend in `client/` using shared design tokens, editorial broadcast hierarchy, replay-aware native WebSocket state, and all 6 screens (Live Match Centre, Predictions, Leaderboard, Fan Zone, Ask AI, Auth); verified production build (`vite build`).
+- Redesigned `client/` into a deep midnight navy broadcast & sports analytics UI: added deterministic `computeLiveMatchStats` (`ScoreboardHero`, `CommentaryFeed` with `Ball-by-Ball`/`Scorecard` tabs and `Load older deliveries`, `MatchSidebar`), sticky desktop/mobile navigation, and updated `Predictions`, `Leaderboard`, `Fan Zone`, `Ask AI`, and `Auth` views (`vite build` passed in `4.13s`).
 
