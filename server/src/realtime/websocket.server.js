@@ -8,9 +8,10 @@ const {
   deliverLiveEvent,
 } = require('./replay.service');
 const { parseMatchId, parseSinceQuery } = require('../modules/matches/match.validation');
-const { onBallPersisted } = require('../modules/balls/ball.service');
+const { onBallPersisted, onInningsEnded } = require('../modules/balls/ball.service');
 const { onChatPersisted } = require('../modules/chat/chat.service');
 const { generateCommentaryForBall } = require('../modules/ai/commentary.service');
+const { generateInningsSummary } = require('../modules/ai/inningsSummary.service');
 const Match = require('../modules/matches/match.model');
 
 const HEARTBEAT_INTERVAL_MS = 30000;
@@ -42,6 +43,16 @@ function attachWebSocketServer(httpServer) {
 
   const unsubscribeChat = onChatPersisted((matchId, message) => {
     broadcastToMatch(matchId, { type: 'chat', matchId, message });
+  });
+
+  const unsubscribeInningsEnded = onInningsEnded((matchDoc, completedInnings) => {
+    setImmediate(() => {
+      generateInningsSummary(matchDoc, completedInnings, (summaryEvent) => {
+        broadcastToMatch(matchDoc.matchId, summaryEvent);
+      }).catch((err) => {
+        console.error('[Innings Summary Error]', err.message);
+      });
+    });
   });
 
   function broadcastToMatch(matchId, payload) {
@@ -121,6 +132,7 @@ function attachWebSocketServer(httpServer) {
     clearInterval(heartbeatTimer);
     unsubscribeBall();
     unsubscribeChat();
+    unsubscribeInningsEnded();
     for (const wsClient of wss.clients) {
       wsClient.terminate();
     }

@@ -117,11 +117,29 @@ export function MatchProvider({ matchId = DEMO_MATCH_ID, children }) {
         if (msg.seq <= lastSeqRef.current) {
           return; // Deduplicate stale or duplicate event
         }
+        const isLiveStep = lastSeqRef.current > 0 && msg.seq === lastSeqRef.current + 1;
         if (msg.seq > lastSeqRef.current + 1 && lastSeqRef.current > 0) {
           recoverGap(lastSeqRef.current);
         }
 
         mergeBalls([msg]);
+
+        if (
+          isLiveStep &&
+          msg.wicket &&
+          typeof window !== 'undefined' &&
+          'Notification' in window &&
+          Notification.permission === 'granted' &&
+          localStorage.getItem('kb_wicket_alerts_enabled') === 'true'
+        ) {
+          const title = `WICKET! ${msg.batter || 'Batter'} out (${msg.dismissalType || 'out'})`;
+          const body = `${msg.score?.runs ?? 0}/${msg.score?.wickets ?? 0} (${msg.score?.overs ?? '0.0'} ov) · Bowler: ${msg.bowler || 'Bowler'}`;
+          try {
+            new Notification(title, { body, tag: `kb-wicket-${matchId}-${msg.seq}` });
+          } catch {
+            // Ignore notification errors in restricted contexts
+          }
+        }
         setMatch((prev) => {
           if (!prev) return prev;
           return {
@@ -141,6 +159,16 @@ export function MatchProvider({ matchId = DEMO_MATCH_ID, children }) {
         setChatMessages((prev) => {
           if (prev.some((m) => m.id === msg.message.id)) return prev;
           return [...prev, msg.message].slice(-100);
+        });
+      } else if (msg.type === 'innings_summary' && msg.summary) {
+        setMatch((prev) => {
+          if (!prev) return prev;
+          const existing = Array.isArray(prev.inningsSummaries) ? prev.inningsSummaries : [];
+          const filtered = existing.filter((s) => s.innings !== msg.summary.innings);
+          return {
+            ...prev,
+            inningsSummaries: [...filtered, msg.summary].sort((a, b) => a.innings - b.innings),
+          };
         });
       }
     };

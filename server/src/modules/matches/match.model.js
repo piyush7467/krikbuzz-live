@@ -105,6 +105,23 @@ const matchSchema = new mongoose.Schema(
     striker: { type: String, default: '' },
     nonStriker: { type: String, default: '' },
     bowler: { type: String, default: '' },
+    inningsSummaries: {
+      type: [
+        {
+          innings: { type: Number, required: true },
+          battingTeam: { type: String, default: '' },
+          score: {
+            runs: { type: Number, default: 0 },
+            wickets: { type: Number, default: 0 },
+            overs: { type: String, default: '0.0' },
+            runRate: { type: Number, default: 0 },
+          },
+          highlights: { type: [String], default: [] },
+          generatedAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
   },
   {
     timestamps: true,

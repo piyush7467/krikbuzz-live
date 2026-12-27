@@ -11,6 +11,7 @@ const AppError = require('../../shared/errors/AppError');
 // Per-match in-process promise queue to serialize sequence allocation and score updates.
 const matchQueues = new Map();
 const ballListeners = new Set();
+const inningsEndedListeners = new Set();
 
 function enqueueForMatch(matchId, task) {
   const prev = matchQueues.get(matchId) || Promise.resolve();
@@ -31,6 +32,11 @@ function onBallPersisted(listener) {
   return () => ballListeners.delete(listener);
 }
 
+function onInningsEnded(listener) {
+  inningsEndedListeners.add(listener);
+  return () => inningsEndedListeners.delete(listener);
+}
+
 function notifyBallListeners(ballDoc, matchDoc) {
   for (const listener of ballListeners) {
     try {
@@ -39,6 +45,21 @@ function notifyBallListeners(ballDoc, matchDoc) {
       console.error('[BallListener Error]', err.message);
     }
   }
+}
+
+function notifyInningsEnded(matchDoc, completedInnings) {
+  for (const listener of inningsEndedListeners) {
+    try {
+      listener(matchDoc, completedInnings);
+    } catch (err) {
+      console.error('[InningsEndedListener Error]', err.message);
+    }
+  }
+}
+
+function getMaxLegalBallsForFormat(format) {
+  if (format === 'ODI') return 300;
+  return 120;
 }
 
 /**
@@ -127,6 +148,14 @@ async function recordDelivery(matchId, deliveryInput) {
       }
     }
 
+    const maxLegalBalls = getMaxLegalBallsForFormat(match.format);
+    if (
+      match.format !== 'Test' &&
+      (nextScore.legalBalls >= maxLegalBalls || nextScore.wickets >= 10)
+    ) {
+      notifyInningsEnded(plainMatch, ballDoc.innings);
+    }
+
     return { ball: plainBall, match: plainMatch };
   });
 }
@@ -153,6 +182,7 @@ module.exports = {
   recordDelivery,
   getBallsSince,
   onBallPersisted,
+  onInningsEnded,
   enqueueForMatch,
 };
 

@@ -4,6 +4,8 @@ import { useMatch } from '../../../app/providers/MatchProvider';
 import { EmptyState, ErrorState, Skeleton } from '../../../components/ui';
 import { computeLiveMatchStats } from '../utils/matchStats';
 import { ScoreboardHero } from '../components/ScoreboardHero';
+import { InningsSummaryPanel } from '../components/InningsSummaryPanel';
+import { WicketAlertToggle } from '../components/WicketAlertToggle';
 import { CommentaryFeed } from '../components/CommentaryFeed';
 import { MatchSidebar } from '../components/MatchSidebar';
 
@@ -59,17 +61,21 @@ export function LiveMatchPage() {
             {match.teamA} vs {match.teamB}
           </h1>
         </div>
-        <div
-          className="text-xs font-medium tabular-nums"
-          style={{ color: 'var(--color-text-secondary)' }}
-        >
-          {match.format || 'T20'} · {match.venue || 'Krikbuzz Arena'}
+        <div className="flex flex-wrap items-center gap-3">
+          <span
+            className="text-xs font-medium tabular-nums"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
+            {match.format || 'T20'} · {match.venue || 'Krikbuzz Arena'}
+          </span>
+          <WicketAlertToggle />
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-6 min-w-0">
           <ScoreboardHero match={match} balls={balls} stats={stats} teamMeta={teamMeta} />
+          <InningsSummaryPanel summaries={match.inningsSummaries} />
           <CommentaryFeed match={match} balls={balls} stats={stats} squads={squads} />
         </div>
 
