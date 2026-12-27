@@ -41,6 +41,10 @@ A real-time, mobile-first cricket match centre with live WebSocket score updates
 
 ## Test Logins & Roles
 
+- **Demo Guest Fan (pre-seeded on startup):**
+  - Email: `guest@krikbuzz.live`
+  - Password: `GuestUser123!`
+  - Also available via the **Sign in as Guest Fan** button on `/auth`.
 - **Fan account (self-signup):** Sign up at `/auth` (`POST /api/auth/signup`). Public signup always assigns role `fan` (server-enforced).
 - **Admin account:** Admin privileges (`POST /api/matches/:id/simulate`, `/admin/matches`) require `role: "admin"` on the `User` document in MongoDB (no hardcoded admin credentials are committed in the repository).
 

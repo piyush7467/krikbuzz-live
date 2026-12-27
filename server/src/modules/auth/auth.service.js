@@ -62,5 +62,23 @@ async function login({ email, password }) {
   };
 }
 
-module.exports = { signup, login, signAuthToken };
+const DEMO_GUEST_EMAIL = 'guest@krikbuzz.live';
+const DEMO_GUEST_PASSWORD = 'GuestUser123!';
+const DEMO_GUEST_NAME = 'Guest Fan';
+
+async function ensureDemoFanUser() {
+  const existing = await User.findOne({ email: DEMO_GUEST_EMAIL }).lean();
+  if (existing) return existing;
+
+  const passwordHash = await bcrypt.hash(DEMO_GUEST_PASSWORD, BCRYPT_SALT_ROUNDS);
+  const user = await User.create({
+    email: DEMO_GUEST_EMAIL,
+    passwordHash,
+    name: DEMO_GUEST_NAME,
+    role: 'fan',
+  });
+  return user.toSafeObject();
+}
+
+module.exports = { signup, login, signAuthToken, ensureDemoFanUser };
 

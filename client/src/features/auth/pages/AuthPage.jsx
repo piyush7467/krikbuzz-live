@@ -3,6 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { Alert, Button, Card, Input } from '../../../components/ui';
 
+const DEMO_GUEST = {
+  email: 'guest@krikbuzz.live',
+  password: 'GuestUser123!',
+};
+
 export function AuthPage() {
   const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
@@ -25,6 +30,21 @@ export function AuthPage() {
       } else {
         await signup({ email, password, name });
       }
+      navigate('/matches');
+    } catch (err) {
+      setErrorMsg(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGuestLogin() {
+    setErrorMsg('');
+    setEmail(DEMO_GUEST.email);
+    setPassword(DEMO_GUEST.password);
+    setSubmitting(true);
+    try {
+      await login({ email: DEMO_GUEST.email, password: DEMO_GUEST.password });
       navigate('/matches');
     } catch (err) {
       setErrorMsg(err.message);
@@ -102,6 +122,47 @@ export function AuthPage() {
                 : 'Create account'}
           </Button>
         </form>
+
+        {mode === 'login' && (
+          <div
+            style={{
+              backgroundColor: 'var(--color-surface-secondary)',
+              borderColor: 'var(--color-border)',
+              borderRadius: 'var(--radius-sm)',
+            }}
+            className="mt-5 p-3.5 border space-y-2.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className="text-xs font-semibold uppercase tracking-wider"
+                style={{ color: 'var(--color-primary)' }}
+              >
+                Demo Guest Account
+              </span>
+              <span className="text-[11px]" style={{ color: 'var(--color-text-secondary)' }}>
+                Role: fan
+              </span>
+            </div>
+            <div className="text-xs space-y-0.5 tabular-nums" style={{ color: 'var(--color-text-primary)' }}>
+              <div>
+                Email: <code className="font-semibold">{DEMO_GUEST.email}</code>
+              </div>
+              <div>
+                Password: <code className="font-semibold">{DEMO_GUEST.password}</code>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={submitting}
+              onClick={handleGuestLogin}
+              className="w-full"
+            >
+              Sign in as Guest Fan
+            </Button>
+          </div>
+        )}
 
         <div
           style={{ borderColor: 'var(--color-border)' }}

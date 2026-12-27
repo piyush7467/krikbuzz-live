@@ -4,6 +4,7 @@ const { connectDB, disconnectDB } = require('./config/db');
 const { createApp } = require('./app');
 const { ensureDemoMatch, startSimulator, stopSimulator } = require('./simulator/demoSimulator');
 const { ensureTeamsAndPlayersSeeded } = require('./modules/teams/team.service');
+const { ensureDemoFanUser } = require('./modules/auth/auth.service');
 const { attachWebSocketServer } = require('./realtime/websocket.server');
 
 async function startServer() {
@@ -13,6 +14,7 @@ async function startServer() {
     await connectDB(env.mongoUri);
     console.log('[DB] Connected to MongoDB');
     await ensureTeamsAndPlayersSeeded();
+    await ensureDemoFanUser();
     await ensureDemoMatch();
     startSimulator();
     console.log('[Simulator] Demo match simulator started');
