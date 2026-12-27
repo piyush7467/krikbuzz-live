@@ -124,37 +124,10 @@ export function AuthPage() {
         </form>
 
         {mode === 'login' && (
-          <div
-            style={{
-              backgroundColor: 'var(--color-surface-secondary)',
-              borderColor: 'var(--color-border)',
-              borderRadius: 'var(--radius-sm)',
-            }}
-            className="mt-5 p-3.5 border space-y-2.5"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className="text-xs font-semibold uppercase tracking-wider"
-                style={{ color: 'var(--color-primary)' }}
-              >
-                Demo Guest Account
-              </span>
-              <span className="text-[11px]" style={{ color: 'var(--color-text-secondary)' }}>
-                Role: fan
-              </span>
-            </div>
-            <div className="text-xs space-y-0.5 tabular-nums" style={{ color: 'var(--color-text-primary)' }}>
-              <div>
-                Email: <code className="font-semibold">{DEMO_GUEST.email}</code>
-              </div>
-              <div>
-                Password: <code className="font-semibold">{DEMO_GUEST.password}</code>
-              </div>
-            </div>
+          <div className="mt-3">
             <Button
               type="button"
               variant="secondary"
-              size="sm"
               disabled={submitting}
               onClick={handleGuestLogin}
               className="w-full"
