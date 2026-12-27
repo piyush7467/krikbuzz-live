@@ -134,3 +134,4 @@ export function LeaderboardSidebar({ match, teamMeta = {} }) {
     </aside>
   );
 }
+

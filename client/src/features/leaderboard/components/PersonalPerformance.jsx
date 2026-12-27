@@ -82,3 +82,4 @@ export function PersonalPerformance({ user, myPredictions, leaderboardRows }) {
     </Card>
   );
 }
+

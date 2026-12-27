@@ -140,3 +140,4 @@ export function LeaderboardPodium({ rows, currentUserId }) {
     </section>
   );
 }
+
