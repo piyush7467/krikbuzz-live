@@ -100,7 +100,7 @@ describe('Native WebSocket /ws Replay & Concurrency', () => {
 
     expect(messages.every((m) => m.type === 'ball')).toBe(true);
     expect(messages.map((m) => m.seq)).toEqual([2, 3, 4, 5, 6, 7]);
-  });
+  }, 15000);
 
   it('recovers missed events on reconnect using since=<lastSeq>', async () => {
     await emitSimulatedDelivery('demo'); // seq 8

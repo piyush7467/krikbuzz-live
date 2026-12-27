@@ -2,12 +2,20 @@ const Ball = require('../balls/ball.model');
 const groqClient = require('./groq.client');
 
 const inFlightKeys = new Set();
+let rateLimitCooldownUntil = 0;
+
+function isHighlightDelivery(ballDoc) {
+  return Boolean(ballDoc.wicket || (ballDoc.batterRuns || 0) >= 4 || ballDoc.ball === 6);
+}
 
 /**
  * Generates one-line cricket commentary asynchronously for a persisted ball.
  * Uses matchId + seq as an idempotency key and never blocks the live ball feed.
  */
 async function generateCommentaryForBall(ballDoc, matchDoc, onCommentaryReady) {
+  if (Date.now() < rateLimitCooldownUntil) return;
+  if (ballDoc.isSimulated && !isHighlightDelivery(ballDoc)) return;
+
   const key = `${ballDoc.matchId}:${ballDoc.seq}`;
   if (inFlightKeys.has(key)) return;
   inFlightKeys.add(key);
@@ -32,6 +40,7 @@ async function generateCommentaryForBall(ballDoc, matchDoc, onCommentaryReady) {
     };
 
     const commentary = await groqClient.createChatCompletion({
+      model: 'openai/gpt-oss-20b',
       messages: [
         {
           role: 'system',
@@ -44,7 +53,7 @@ async function generateCommentaryForBall(ballDoc, matchDoc, onCommentaryReady) {
         },
       ],
       temperature: 0.4,
-      maxCompletionTokens: 300,
+      maxCompletionTokens: 200,
     });
 
     const sanitized = commentary.replace(/\s+/g, ' ').slice(0, 220);
@@ -64,6 +73,9 @@ async function generateCommentaryForBall(ballDoc, matchDoc, onCommentaryReady) {
       });
     }
   } catch (err) {
+    if (err.statusCode === 429) {
+      rateLimitCooldownUntil = Date.now() + 60 * 1000;
+    }
     // AI failure or timeout must never disrupt the live ball feed.
     console.warn(`[Commentary Skipped] ${key}: ${err.message}`);
   } finally {
@@ -72,4 +84,3 @@ async function generateCommentaryForBall(ballDoc, matchDoc, onCommentaryReady) {
 }
 
 module.exports = { generateCommentaryForBall };
-
