@@ -17,7 +17,14 @@ function createApp() {
   app.use(helmet());
   app.use(
     cors({
-      origin: env.clientUrl,
+      origin(origin, callback) {
+        if (!origin) return callback(null, true);
+        const normalized = origin.replace(/\/+$/, '');
+        if (env.allowedOrigins.includes(normalized)) {
+          return callback(null, true);
+        }
+        return callback(new Error('CORS origin not allowed'));
+      },
       credentials: true,
     })
   );

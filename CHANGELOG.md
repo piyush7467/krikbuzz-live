@@ -37,4 +37,5 @@ All notable changes to Krikbuzz Live will be documented in this file.
   - **Voice "Ask the match"**: Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`) microphone input in `ask-match/components/ChatComposer.jsx`.
   - **Wicket Push Notifications**: Opt-in `WicketAlertToggle` in `LiveMatchPage` and live-only `Notification` trigger on `wicket: true` WebSocket ball events in `MatchProvider.jsx`.
   - **Offline Scorecard PWA**: `client/public/manifest.webmanifest`, network-first + offline cache fallback Service Worker (`client/public/sw.js`) for `/api/matches` & `/api/teams` + SPA shell, registered in `client/src/main.jsx`. Verified `vite build` (`5.55s`).
+- Added **Render (Backend) + Vercel (Frontend)** deployment configuration: created root `render.yaml` (`healthCheckPath: /api/health`), `client/vercel.json` (SPA rewrites + `/sw.js` no-cache headers), comma-separated/normalized `CLIENT_URL` CORS support in `server/src/config/env.js` & `app.js`, and updated `docs/deployment.md`.
 
