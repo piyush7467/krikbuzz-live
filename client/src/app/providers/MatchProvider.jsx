@@ -63,16 +63,15 @@ export function MatchProvider({ matchId = DEMO_MATCH_ID, children }) {
     setLoading(true);
     setError(null);
     try {
-      const [matchesRes, ballsRes, chatRes, teamsRes, squadsRes] = await Promise.all([
-        apiRequest('/matches'),
+      const [matchRes, ballsRes, chatRes, teamsRes, squadsRes] = await Promise.all([
+        apiRequest(`/matches/${matchId}`),
         apiRequest(`/matches/${matchId}/balls?since=0`),
         apiRequest(`/matches/${matchId}/chat`).catch(() => ({ messages: [] })),
         apiRequest('/teams').catch(() => ({ teams: [] })),
         apiRequest(`/matches/${matchId}/squads`).catch(() => null),
       ]);
 
-      const found = (matchesRes.matches || []).find((m) => m.matchId === matchId) || null;
-      setMatch(found);
+      setMatch(matchRes.match || null);
       mergeBalls(ballsRes.balls || []);
       setChatMessages(chatRes.messages || []);
       setTeams(teamsRes.teams || []);

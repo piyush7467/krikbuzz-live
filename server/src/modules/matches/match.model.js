@@ -39,6 +39,37 @@ const matchSchema = new mongoose.Schema(
       teamA: { type: [String], default: [] },
       teamB: { type: [String], default: [] },
     },
+    format: {
+      type: String,
+      enum: ['T20', 'ODI', 'Test'],
+      default: 'T20',
+      required: true,
+    },
+    venue: {
+      type: String,
+      default: 'Krikbuzz Arena',
+      trim: true,
+    },
+    competition: {
+      type: String,
+      default: 'International Series',
+      trim: true,
+    },
+    scheduledAt: {
+      type: Date,
+      default: null,
+    },
+    timezone: {
+      type: String,
+      default: 'UTC',
+      trim: true,
+    },
+    captainA: { type: String, default: '', trim: true },
+    captainB: { type: String, default: '', trim: true },
+    keeperA: { type: String, default: '', trim: true },
+    keeperB: { type: String, default: '', trim: true },
+    result: { type: String, default: '', trim: true },
+    winner: { type: String, default: '', trim: true },
     status: {
       type: String,
       enum: ['scheduled', 'live', 'completed'],
@@ -79,6 +110,9 @@ const matchSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+matchSchema.index({ status: 1, scheduledAt: 1 });
+matchSchema.index({ teamACode: 1, teamBCode: 1 });
 
 const Match = mongoose.model('Match', matchSchema);
 

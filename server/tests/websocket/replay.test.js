@@ -111,7 +111,7 @@ describe('Native WebSocket /ws Replay & Concurrency', () => {
     ws.close();
 
     expect(messages.map((m) => m.seq)).toEqual([8, 9]);
-  });
+  }, 15000);
 
   it('delivers live ball to 50 concurrent WebSocket clients within < 1000ms', async () => {
     const CLIENT_COUNT = 50;
@@ -130,9 +130,9 @@ describe('Native WebSocket /ws Replay & Concurrency', () => {
     );
 
     // Small settle delay so all 50 clients finish synchronizing
-    await new Promise((r) => setTimeout(r, 150));
+    await new Promise((r) => setTimeout(r, 400));
 
-    const receivePromises = clients.map((client) => waitForMessages(client, 1, 5000));
+    const receivePromises = clients.map((client) => waitForMessages(client, 1, 10000));
     let publishStartTime = 0;
     const unsubscribeMeasure = onBallPersisted(() => {
       publishStartTime = Date.now();

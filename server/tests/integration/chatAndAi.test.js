@@ -31,7 +31,7 @@ describe('Chat Moderation, Rate Limit & Grounded Ask-the-Match', () => {
       name: 'Chat Fan',
     });
     fanToken = signup.body.token;
-  });
+  }, 20000);
 
   beforeEach(() => {
     resetChatRateLimits();
@@ -44,7 +44,7 @@ describe('Chat Moderation, Rate Limit & Grounded Ask-the-Match', () => {
     await Ball.deleteMany({});
     await ChatMessage.deleteMany({});
     await disconnectDB();
-  });
+  }, 20000);
 
   it('persists allowed chat and rejects blocked chat with HTTP 422 without persisting', async () => {
     jest

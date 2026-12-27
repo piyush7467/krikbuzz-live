@@ -238,15 +238,18 @@ export function ScoreboardHero({ match, balls, stats, teamMeta = {} }) {
           </span>
         ) : (
           <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
-            {recentBalls.map((b) => {
+            {recentBalls.map((b, idx) => {
               const badge = getDeliveryBadge(b);
+              const isNewest = idx === recentBalls.length - 1;
               return (
                 <span
                   key={b.seq}
                   style={badge.style}
                   title={`Over ${b.over}.${b.ball}: ${badge.aria}`}
                   aria-label={`Over ${b.over}.${b.ball}, ${badge.aria}`}
-                  className="tabular-nums shrink-0 min-w-[28px] h-7 px-1.5 rounded-full border text-xs font-bold inline-flex items-center justify-center"
+                  className={`tabular-nums shrink-0 min-w-[28px] h-7 px-1.5 rounded-full border text-xs font-bold inline-flex items-center justify-center ${
+                    isNewest ? 'kb-ball-pop' : ''
+                  }`}
                 >
                   {badge.label}
                 </span>

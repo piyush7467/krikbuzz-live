@@ -74,7 +74,7 @@ export function PredictionsPage() {
 
   return (
     <div className="space-y-6">
-      <PredictionsHero />
+      <PredictionsHero targetOver={targetOver} />
 
       {/* Desktop 65% / 35% Split | Mobile Stacked */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -102,7 +102,7 @@ export function PredictionsPage() {
             predictions={myPredictions}
           />
           <ScoringRulesCard />
-          <LeaderboardPromoCard />
+          <LeaderboardPromoCard matchId={matchId} />
         </aside>
       </div>
     </div>

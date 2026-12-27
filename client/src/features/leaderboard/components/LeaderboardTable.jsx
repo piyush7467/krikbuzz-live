@@ -38,13 +38,13 @@ export function LeaderboardTable({ rows, currentUserId }) {
             >
               <div className="col-span-2 flex items-center gap-1.5 tabular-nums font-bold">
                 {entry.rank === 1 && (
-                  <Crown className="w-4 h-4 shrink-0" style={{ color: '#C89B3C' }} aria-hidden="true" />
+                  <Crown className="w-4 h-4 shrink-0" style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
                 )}
                 {entry.rank === 2 && (
-                  <Medal className="w-4 h-4 shrink-0" style={{ color: '#8B9790' }} aria-hidden="true" />
+                  <Medal className="w-4 h-4 shrink-0" style={{ color: 'var(--color-silver)' }} aria-hidden="true" />
                 )}
                 {entry.rank === 3 && (
-                  <Award className="w-4 h-4 shrink-0" style={{ color: '#B0724E' }} aria-hidden="true" />
+                  <Award className="w-4 h-4 shrink-0" style={{ color: 'var(--color-bronze)' }} aria-hidden="true" />
                 )}
                 <span style={{ color: 'var(--color-text-primary)' }}>#{entry.rank}</span>
               </div>

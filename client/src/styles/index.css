@@ -11,7 +11,7 @@
     background-color: var(--color-background);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: var(--text-body);
     line-height: 1.55;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
@@ -31,6 +31,21 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.kb-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--color-primary);
+}
+
+.kb-card-interactive:hover .kb-card-arrow {
+  transform: translateX(3px);
+}
+
+.kb-card-arrow {
+  transition: transform var(--transition-fast);
 }
 
 .kb-surface-secondary {
@@ -58,4 +73,123 @@
 .kb-focus:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+/* Restrained GPU-accelerated Motion Keyframes (transform + opacity only) */
+@keyframes kbFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kbFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kbBallPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes kbLivePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.kb-page-enter {
+  animation: kbFadeUp var(--transition-page) both;
+}
+
+.kb-hero-fade-up {
+  animation: kbFadeUp 340ms var(--ease-out-expo) both;
+}
+
+.kb-hero-stagger-1 {
+  animation: kbFadeUp 360ms var(--ease-out-expo) 70ms both;
+}
+
+.kb-hero-stagger-2 {
+  animation: kbFadeUp 360ms var(--ease-out-expo) 140ms both;
+}
+
+.kb-hero-stagger-3 {
+  animation: kbFadeUp 360ms var(--ease-out-expo) 210ms both;
+}
+
+.kb-hero-stagger-4 {
+  animation: kbFadeUp 360ms var(--ease-out-expo) 270ms both;
+}
+
+.kb-hero-image-in {
+  animation: kbFadeIn 480ms var(--ease-out-expo) both;
+}
+
+@keyframes kbScoreTick {
+  0% {
+    opacity: 0.65;
+    transform: translateY(-3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kb-score-tick {
+  animation: kbScoreTick 240ms var(--ease-out-expo) both;
+}
+
+.kb-stagger-item {
+  animation: kbFadeUp 300ms var(--ease-out-expo) both;
+}
+
+.kb-ball-pop {
+  animation: kbBallPop 280ms var(--ease-out-expo) both;
+}
+
+.kb-live-dot {
+  animation: kbLivePulse 2s ease-in-out infinite;
+}
+
+@keyframes kbKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.06) translate3d(-1%, -1%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.kb-ken-burns {
+  animation: kbKenBurns 16s ease-in-out infinite;
+  will-change: transform;
 }

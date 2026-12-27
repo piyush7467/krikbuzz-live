@@ -24,12 +24,12 @@ export function StatsView({ stats }) {
 
   const totalOutcomes = Math.max(1, dots + onesTwosThrees + fours + sixes);
   const segments = [
-    { label: 'Dots', count: dots, pct: (dots / totalOutcomes) * 100, color: '#CBD6C9' },
+    { label: 'Dots', count: dots, pct: (dots / totalOutcomes) * 100, color: 'var(--color-chart-dot)' },
     {
       label: '1s–3s',
       count: onesTwosThrees,
       pct: (onesTwosThrees / totalOutcomes) * 100,
-      color: '#718078',
+      color: 'var(--color-text-secondary)',
     },
     { label: '4s', count: fours, pct: (fours / totalOutcomes) * 100, color: 'var(--color-secondary)' },
     { label: '6s', count: sixes, pct: (sixes / totalOutcomes) * 100, color: 'var(--color-primary)' },
@@ -81,7 +81,7 @@ export function StatsView({ stats }) {
                   ? 'var(--color-primary)'
                   : o.runs >= 6
                     ? 'var(--color-secondary)'
-                    : '#B8C4BA';
+                    : 'var(--color-chart-bar-muted)';
 
               return (
                 <g key={o.over}>

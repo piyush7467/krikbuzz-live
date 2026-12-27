@@ -67,7 +67,9 @@ export function CommentaryFeed({ match, balls, stats, squads }) {
                     style={{
                       backgroundColor: isLatest ? 'var(--color-accent-subtle)' : 'transparent',
                     }}
-                    className="py-3.5 px-2.5 sm:px-3.5 flex items-start gap-3.5 transition-colors rounded-[var(--radius-sm)]"
+                    className={`py-3.5 px-2.5 sm:px-3.5 flex items-start gap-3.5 transition-colors rounded-[var(--radius-sm)] ${
+                      isLatest ? 'kb-ball-pop' : ''
+                    }`}
                   >
                     <div className="flex flex-col items-center shrink-0 w-11 pt-0.5">
                       <span

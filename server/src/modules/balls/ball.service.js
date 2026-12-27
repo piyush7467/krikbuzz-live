@@ -15,14 +15,14 @@ const ballListeners = new Set();
 function enqueueForMatch(matchId, task) {
   const prev = matchQueues.get(matchId) || Promise.resolve();
   const next = prev.then(task, task);
-  matchQueues.set(
-    matchId,
-    next.finally(() => {
-      if (matchQueues.get(matchId) === next) {
+  const cleanup = next
+    .catch(() => {})
+    .finally(() => {
+      if (matchQueues.get(matchId) === cleanup) {
         matchQueues.delete(matchId);
       }
-    })
-  );
+    });
+  matchQueues.set(matchId, cleanup);
   return next;
 }
 
@@ -70,7 +70,9 @@ async function recordDelivery(matchId, deliveryInput) {
       isLegal
     );
 
-    const nextSeq = (match.lastSeq || 0) + 1;
+    const latestBall = await Ball.findOne({ matchId }).sort({ seq: -1 }).select('seq').lean();
+    const highestSeq = Math.max(match.lastSeq || 0, latestBall?.seq || 0);
+    const nextSeq = highestSeq + 1;
     const nextScore = applyDeliveryToScore(match.score, {
       runs,
       batterRuns,

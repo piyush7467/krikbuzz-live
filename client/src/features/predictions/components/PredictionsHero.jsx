@@ -1,79 +1,59 @@
 import React from 'react';
-import { BarChart3, Star, Target, Trophy } from 'lucide-react';
-import { Card } from '../../../components/ui';
+import { Target } from 'lucide-react';
+import { Badge } from '../../../components/ui';
 
-const BENEFITS = [
-  { icon: Trophy, label: 'Make predictions' },
-  { icon: BarChart3, label: 'Earn points' },
-  { icon: Star, label: 'Compete with fans' },
-];
-
-export function PredictionsHero() {
+export function PredictionsHero({ targetOver = 1 }) {
   return (
-    <Card className="overflow-hidden">
-      <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-        <div className="md:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div
-              style={{
-                backgroundColor: 'var(--color-accent)',
-                color: 'var(--color-primary)',
-                borderRadius: 'var(--radius-sm)',
-              }}
-              className="w-11 h-11 flex items-center justify-center shrink-0 mt-0.5"
-              aria-hidden="true"
-            >
-              <Target className="w-5 h-5" />
-            </div>
-            <div>
-              <h1
-                className="text-xl sm:text-2xl font-bold tracking-tight"
-                style={{ color: 'var(--color-text-primary)' }}
-              >
-                Match Predictions
-              </h1>
-              <p
-                className="text-sm mt-1"
-                style={{ color: 'var(--color-text-secondary)' }}
-              >
-                Predict the next over, earn points and climb the leaderboard.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {BENEFITS.map(({ icon: Icon, label }) => (
-              <span
-                key={label}
-                style={{
-                  backgroundColor: 'var(--color-surface-secondary)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text-primary)',
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium"
-              >
-                <Icon className="w-3.5 h-3.5" style={{ color: 'var(--color-primary)' }} aria-hidden="true" />
-                <span>{label}</span>
-              </span>
-            ))}
-          </div>
+    <header
+      style={{ borderColor: 'var(--color-border)' }}
+      className="pb-5 border-b flex flex-col sm:flex-row sm:items-end justify-between gap-4 kb-hero-fade-up"
+    >
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-2.5">
+          <Badge tone="live">
+            <Target className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="tabular-nums">Target Over {targetOver}</span>
+          </Badge>
+          <span
+            className="text-xs font-semibold uppercase tracking-wider"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
+            Over Predictions
+          </span>
         </div>
 
-        <div
-          style={{
-            backgroundColor: 'var(--color-surface-secondary)',
-            borderColor: 'var(--color-border)',
-          }}
-          className="hidden md:block md:col-span-4 border-l overflow-hidden min-h-[140px]"
+        <h1
+          className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight kb-hero-stagger-1"
+          style={{ color: 'var(--color-text-primary)' }}
         >
-          <img
-            src="/images/cricket-pitch-hero.jpg"
-            alt="Sunlit cricket stadium pitch"
-            className="w-full h-full object-cover"
-          />
-        </div>
+          Make Your Call.
+        </h1>
+
+        <p
+          className="text-sm max-w-xl kb-hero-stagger-2"
+          style={{ color: 'var(--color-text-secondary)' }}
+        >
+          Lock in your run-bucket forecast before the over begins.
+        </p>
       </div>
-    </Card>
+
+      <div
+        style={{
+          backgroundColor: 'var(--color-surface-secondary)',
+          borderColor: 'var(--color-border)',
+          borderRadius: 'var(--radius-sm)',
+        }}
+        className="px-3.5 py-2 border text-xs tabular-nums shrink-0 self-start sm:self-end"
+      >
+        <span className="font-semibold" style={{ color: 'var(--color-primary)' }}>
+          10 pts
+        </span>{' '}
+        <span style={{ color: 'var(--color-text-secondary)' }}>exact · </span>
+        <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+          3 pts
+        </span>{' '}
+        <span style={{ color: 'var(--color-text-secondary)' }}>adjacent</span>
+      </div>
+    </header>
   );
 }
-

@@ -53,7 +53,7 @@ export function FanChatPage() {
 
   return (
     <div className="space-y-5">
-      <FanZoneHeader />
+      <FanZoneHeader match={match} />
 
       {/* Mobile compact Live Match collapsible card */}
       <div className="lg:hidden">

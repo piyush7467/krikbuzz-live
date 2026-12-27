@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Trophy } from 'lucide-react';
 
-export function LeaderboardPromoCard() {
+export function LeaderboardPromoCard({ matchId = 'demo' }) {
   return (
     <div
       style={{
@@ -35,7 +35,7 @@ export function LeaderboardPromoCard() {
       </div>
 
       <Link
-        to="/leaderboard"
+        to={`/matches/${matchId}/leaderboard`}
         style={{
           backgroundColor: 'var(--color-primary)',
           color: 'var(--color-text-inverse)',

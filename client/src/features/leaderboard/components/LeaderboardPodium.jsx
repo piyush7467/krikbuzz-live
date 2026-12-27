@@ -1,28 +1,29 @@
 import React from 'react';
 import { Award, Crown, Medal } from 'lucide-react';
+import { AnimatedCount } from '../../../components/motion';
 
 const PODIUM_META = {
   1: {
     label: '1st',
-    ring: '#C89B3C',
-    badgeBg: '#FDF6E2',
-    badgeText: '#8A6314',
+    ring: 'var(--color-gold)',
+    badgeBg: 'var(--color-gold-bg)',
+    badgeText: 'var(--color-gold-text)',
     Icon: Crown,
     orderClass: 'order-1 sm:order-2 sm:-mt-3',
   },
   2: {
     label: '2nd',
-    ring: '#8B9790',
-    badgeBg: '#EFF3EA',
-    badgeText: '#4F5D55',
+    ring: 'var(--color-silver)',
+    badgeBg: 'var(--color-silver-bg)',
+    badgeText: 'var(--color-silver-text)',
     Icon: Medal,
     orderClass: 'order-2 sm:order-1',
   },
   3: {
     label: '3rd',
-    ring: '#B0724E',
-    badgeBg: '#F8EDE6',
-    badgeText: '#824B2B',
+    ring: 'var(--color-bronze)',
+    badgeBg: 'var(--color-bronze-bg)',
+    badgeText: 'var(--color-bronze-text)',
     Icon: Award,
     orderClass: 'order-3',
   },
@@ -102,7 +103,7 @@ function PodiumSlot({ rank, entry, isCurrentUser }) {
         }}
         className="mt-2 px-3 py-0.5 rounded-full text-xs font-bold tabular-nums"
       >
-        #{entry.rank} · {entry.points} pts
+        #{entry.rank} · <AnimatedCount value={entry.points} /> pts
       </span>
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Trophy } from 'lucide-react';
 import { useMatch } from '../../../app/providers/MatchProvider';
 import { useAuth } from '../../../app/providers/AuthProvider';
@@ -14,9 +14,9 @@ import { LeaderboardSidebar } from '../components/LeaderboardSidebar';
 export function LeaderboardPage() {
   const { matchId, match, teamMeta } = useMatch();
   const { token, user } = useAuth();
+  const navigate = useNavigate();
 
   const [matches, setMatches] = useState([]);
-  const [selectedMatchId, setSelectedMatchId] = useState(matchId);
   const [rows, setRows] = useState([]);
   const [myPredictions, setMyPredictions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,9 +33,9 @@ export function LeaderboardPage() {
     setError(null);
     try {
       const [lbRes, predRes] = await Promise.all([
-        apiRequest(`/matches/${selectedMatchId}/leaderboard`),
+        apiRequest(`/matches/${matchId}/leaderboard`),
         token
-          ? apiRequest(`/matches/${selectedMatchId}/predictions/me`, { token }).catch(() => ({
+          ? apiRequest(`/matches/${matchId}/predictions/me`, { token }).catch(() => ({
               predictions: [],
             }))
           : Promise.resolve({ predictions: [] }),
@@ -47,7 +47,7 @@ export function LeaderboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [selectedMatchId, token]);
+  }, [matchId, token]);
 
   useEffect(() => {
     loadLeaderboard();
@@ -87,8 +87,8 @@ export function LeaderboardPage() {
                   <Select
                     id="leaderboard-match-select"
                     aria-label="Select match leaderboard"
-                    value={selectedMatchId}
-                    onChange={(e) => setSelectedMatchId(e.target.value)}
+                    value={matchId}
+                    onChange={(e) => navigate(`/matches/${e.target.value}/leaderboard`)}
                   >
                     {matches.map((m) => (
                       <option key={m.matchId} value={m.matchId}>
@@ -122,7 +122,7 @@ export function LeaderboardPage() {
                 description="Rankings appear once fans submit predictions and overs complete."
                 action={
                   <Link
-                    to="/predictions"
+                    to={`/matches/${matchId}/predictions`}
                     style={{
                       backgroundColor: 'var(--color-primary)',
                       color: 'var(--color-text-inverse)',

@@ -1,12 +1,66 @@
 const matchService = require('./match.service');
 const ballService = require('../balls/ball.service');
-const { parseMatchId, parseSinceQuery, parseSimulateBody } = require('./match.validation');
+const {
+  parseMatchId,
+  parseSinceQuery,
+  parseSimulateBody,
+  parseCreateMatchBody,
+  parseUpdateMatchBody,
+} = require('./match.validation');
 const demoSimulator = require('../../simulator/demoSimulator');
 
-async function listMatches(_req, res, next) {
+async function listMatches(req, res, next) {
   try {
-    const matches = await matchService.listMatches();
+    const matches = await matchService.listMatches({
+      status: req.query.status,
+      format: req.query.format,
+      team: req.query.team,
+      tournament: req.query.tournament || req.query.competition,
+      search: req.query.search,
+    });
     res.status(200).json({ matches });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getMatch(req, res, next) {
+  try {
+    const matchId = parseMatchId(req.params.id);
+    const match = await matchService.getMatchById(matchId);
+    res.status(200).json({ match });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function createMatch(req, res, next) {
+  try {
+    const input = parseCreateMatchBody(req.body);
+    const match = await matchService.createMatch(input);
+    res.status(201).json({ match });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updateMatch(req, res, next) {
+  try {
+    const matchId = parseMatchId(req.params.id);
+    const input = parseUpdateMatchBody(req.body);
+    const match = await matchService.updateMatch(matchId, input);
+    res.status(200).json({ match });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function completeMatch(req, res, next) {
+  try {
+    const matchId = parseMatchId(req.params.id);
+    demoSimulator.stopSimulator(matchId);
+    const match = await matchService.completeMatch(matchId, req.body || {});
+    res.status(200).json({ match });
   } catch (err) {
     next(err);
   }
@@ -52,7 +106,7 @@ async function simulateMatch(req, res, next) {
     }
 
     if (action === 'stop') {
-      const stopped = demoSimulator.stopSimulator();
+      const stopped = demoSimulator.stopSimulator(matchId);
       return res.status(200).json({ status: stopped ? 'stopped' : 'not_running', matchId });
     }
 
@@ -67,5 +121,14 @@ async function simulateMatch(req, res, next) {
   }
 }
 
-module.exports = { listMatches, getBalls, getSquads, simulateMatch };
+module.exports = {
+  listMatches,
+  getMatch,
+  createMatch,
+  updateMatch,
+  completeMatch,
+  getBalls,
+  getSquads,
+  simulateMatch,
+};
 

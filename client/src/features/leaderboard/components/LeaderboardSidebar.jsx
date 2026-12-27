@@ -119,7 +119,7 @@ export function LeaderboardSidebar({ match, teamMeta = {} }) {
         </div>
 
         <Link
-          to="/predictions"
+          to={`/matches/${match?.matchId || 'demo'}/predictions`}
           style={{
             backgroundColor: 'var(--color-primary)',
             color: 'var(--color-text-inverse)',

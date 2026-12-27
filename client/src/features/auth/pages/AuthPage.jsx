@@ -25,7 +25,7 @@ export function AuthPage() {
       } else {
         await signup({ email, password, name });
       }
-      navigate('/');
+      navigate('/matches');
     } catch (err) {
       setErrorMsg(err.message);
     } finally {
@@ -34,16 +34,28 @@ export function AuthPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto py-6">
-      <Card className="p-6 sm:p-7">
-        <h1 className="text-xl font-bold" style={{ color: 'var(--color-text-primary)' }}>
-          {mode === 'login' ? 'Sign in to Krikbuzz Live' : 'Create a fan account'}
+    <div className="max-w-md mx-auto py-8 sm:py-12">
+      <div className="mb-5">
+        <span
+          className="text-xs font-semibold uppercase tracking-wider"
+          style={{ color: 'var(--color-primary)' }}
+        >
+          Krikbuzz Live
+        </span>
+        <h1
+          className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight mt-1"
+          style={{ color: 'var(--color-text-primary)' }}
+        >
+          {mode === 'login' ? 'Sign in to your account' : 'Create a fan account'}
         </h1>
-        <p className="text-xs mt-1 mb-6" style={{ color: 'var(--color-text-secondary)' }}>
+        <p className="text-sm mt-1" style={{ color: 'var(--color-text-secondary)' }}>
           {mode === 'login'
-            ? 'Access over predictions and live fan chat.'
+            ? 'Join over predictions, live fan chat, and match standings.'
             : 'Public signup creates a fan account.'}
         </p>
+      </div>
+
+      <Card className="p-6 sm:p-7">
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'signup' && (

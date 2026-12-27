@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, Sparkles, Target } from 'lucide-react';
+import { Activity, Compass, Target } from 'lucide-react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { apiRequest } from '../../../services/api';
 import { Alert, Button } from '../../../components/ui';
@@ -113,7 +113,11 @@ export function MatchSidebar({ match, stats, teams = [], onConfigured }) {
             <Target className="w-4 h-4" style={{ color: 'var(--color-primary)' }} aria-hidden="true" />
             <h2>Predict Over {targetOver}</h2>
           </div>
-          <Link to="/predictions" className="text-xs font-semibold hover:underline" style={{ color: 'var(--color-primary)' }}>
+          <Link
+            to={`/matches/${match.matchId}/predictions`}
+            className="text-xs font-semibold hover:underline"
+            style={{ color: 'var(--color-primary)' }}
+          >
             All →
           </Link>
         </div>
@@ -175,10 +179,14 @@ export function MatchSidebar({ match, stats, teams = [], onConfigured }) {
       <section aria-label="Quick Ask AI" style={{ borderColor: 'var(--color-border)' }} className="pt-5 border-t">
         <div className="flex items-center justify-between mb-2.5">
           <div className="flex items-center gap-2 text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
-            <Sparkles className="w-4 h-4" style={{ color: 'var(--color-primary)' }} aria-hidden="true" />
+            <Compass className="w-4 h-4" style={{ color: 'var(--color-primary)' }} aria-hidden="true" />
             <h2>AI Match Insights</h2>
           </div>
-          <Link to="/ask" className="text-xs font-semibold hover:underline" style={{ color: 'var(--color-primary)' }}>
+          <Link
+            to={`/matches/${match.matchId}/ask`}
+            className="text-xs font-semibold hover:underline"
+            style={{ color: 'var(--color-primary)' }}
+          >
             Full view →
           </Link>
         </div>

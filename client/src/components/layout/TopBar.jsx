@@ -1,18 +1,25 @@
 import React from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { Activity, LogOut, MessageSquare, Sparkles, Target, Trophy } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Activity, Compass, LogOut, MessageSquare, Settings, Target, Trophy } from 'lucide-react';
 import { Button, ConnectionPill } from '../ui';
 
-export const NAV_ITEMS = [
-  { to: '/', label: 'Live', icon: Activity },
-  { to: '/predictions', label: 'Predictions', icon: Target },
-  { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
-  { to: '/chat', label: 'Fan Zone', icon: MessageSquare },
-  { to: '/ask', label: 'Ask AI', icon: Sparkles },
-];
+export function getActiveMatchIdFromPath(pathname) {
+  const m = pathname.match(/^\/matches\/([^/]+)/);
+  return m && m[1] ? decodeURIComponent(m[1]) : 'demo';
+}
 
 export function TopBar({ connectionStatus, user, onLogout }) {
+  const location = useLocation();
+  const activeMatchId = getActiveMatchIdFromPath(location.pathname);
   const userInitial = user?.name ? user.name.trim().charAt(0).toUpperCase() : 'U';
+
+  const navItems = [
+    { to: '/matches', label: 'Matches', icon: Activity, end: true },
+    { to: `/matches/${activeMatchId}/predictions`, label: 'Predictions', icon: Target },
+    { to: `/matches/${activeMatchId}/leaderboard`, label: 'Leaderboard', icon: Trophy },
+    { to: `/matches/${activeMatchId}/fan-zone`, label: 'Fan Zone', icon: MessageSquare },
+    { to: `/matches/${activeMatchId}/ask`, label: 'Ask AI', icon: Compass },
+  ];
 
   return (
     <header
@@ -24,9 +31,9 @@ export function TopBar({ connectionStatus, user, onLogout }) {
     >
       <div className="max-w-[1320px] mx-auto px-3 sm:px-6 h-15 flex items-center justify-between gap-3">
         {/* Left: Wordmark + Desktop Nav */}
-        <div className="flex items-center gap-7 min-w-0">
+        <div className="flex items-center gap-6 min-w-0">
           <Link
-            to="/"
+            to="/matches"
             className="kb-focus flex items-center gap-2.5 shrink-0 rounded-lg"
           >
             <span
@@ -48,11 +55,11 @@ export function TopBar({ connectionStatus, user, onLogout }) {
           </Link>
 
           <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1">
-            {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+            {navItems.map(({ to, label, icon: Icon, end }) => (
               <NavLink
-                key={to}
+                key={label}
                 to={to}
-                end={to === '/'}
+                end={Boolean(end)}
                 style={({ isActive }) => ({
                   backgroundColor: isActive ? 'var(--color-accent)' : 'transparent',
                   color: isActive ? 'var(--color-primary)' : 'var(--color-text-secondary)',
@@ -63,15 +70,41 @@ export function TopBar({ connectionStatus, user, onLogout }) {
                 <span>{label}</span>
               </NavLink>
             ))}
+
+            {user?.role === 'admin' && (
+              <NavLink
+                to="/admin/matches"
+                style={({ isActive }) => ({
+                  backgroundColor: isActive ? 'var(--color-accent)' : 'transparent',
+                  color: isActive ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+                })}
+                className="kb-focus inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-sm)] text-sm font-semibold transition-colors hover:opacity-85"
+              >
+                <Settings className="w-4 h-4" aria-hidden="true" />
+                <span>Admin</span>
+              </NavLink>
+            )}
           </nav>
         </div>
 
         {/* Right: Connection indicator + Profile / Auth */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <ConnectionPill status={connectionStatus} />
+          {connectionStatus && <ConnectionPill status={connectionStatus} />}
 
           {user ? (
             <div className="flex items-center gap-2">
+              {user.role === 'admin' && (
+                <Link
+                  to="/admin/matches"
+                  className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-[var(--radius-sm)] text-xs font-semibold"
+                  style={{
+                    backgroundColor: 'var(--color-accent)',
+                    color: 'var(--color-primary)',
+                  }}
+                >
+                  Admin
+                </Link>
+              )}
               <div
                 style={{
                   backgroundColor: 'var(--color-surface-secondary)',
@@ -132,11 +165,11 @@ export function TopBar({ connectionStatus, user, onLogout }) {
         className="lg:hidden border-t"
       >
         <div className="max-w-[1320px] mx-auto grid grid-cols-5">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+          {navItems.map(({ to, label, icon: Icon, end }) => (
             <NavLink
-              key={to}
+              key={label}
               to={to}
-              end={to === '/'}
+              end={Boolean(end)}
               style={({ isActive }) => ({
                 color: isActive ? 'var(--color-primary)' : 'var(--color-text-secondary)',
                 borderColor: isActive ? 'var(--color-primary)' : 'transparent',

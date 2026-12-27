@@ -42,14 +42,40 @@ export function LiveMatchPage() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div className="lg:col-span-8 space-y-6 min-w-0">
-        <ScoreboardHero match={match} balls={balls} stats={stats} teamMeta={teamMeta} />
-        <CommentaryFeed match={match} balls={balls} stats={stats} squads={squads} />
+    <div className="space-y-5">
+      {/* Dedicated Match Details Hero Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 kb-hero-fade-up">
+        <div>
+          <span
+            className="text-xs font-bold uppercase tracking-wider"
+            style={{ color: 'var(--color-primary)' }}
+          >
+            Live Match Centre
+          </span>
+          <h1
+            className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight"
+            style={{ color: 'var(--color-text-primary)' }}
+          >
+            {match.teamA} vs {match.teamB}
+          </h1>
+        </div>
+        <div
+          className="text-xs font-medium tabular-nums"
+          style={{ color: 'var(--color-text-secondary)' }}
+        >
+          {match.format || 'T20'} · {match.venue || 'Krikbuzz Arena'}
+        </div>
       </div>
 
-      <div className="lg:col-span-4 min-w-0">
-        <MatchSidebar match={match} stats={stats} teams={teams} onConfigured={retry} />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-8 space-y-6 min-w-0">
+          <ScoreboardHero match={match} balls={balls} stats={stats} teamMeta={teamMeta} />
+          <CommentaryFeed match={match} balls={balls} stats={stats} squads={squads} />
+        </div>
+
+        <div className="lg:col-span-4 min-w-0">
+          <MatchSidebar match={match} stats={stats} teams={teams} onConfigured={retry} />
+        </div>
       </div>
     </div>
   );

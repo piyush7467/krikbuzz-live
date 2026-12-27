@@ -47,8 +47,8 @@ const DELIVERY_OUTCOMES = [
   { weight: 5, batterRuns: 0, extras: 0, extraType: 'none', wicket: true },
 ];
 
-let simulatorTimer = null;
-let isTickRunning = false;
+// matchId -> { timer, isTickRunning }
+const activeSimulators = new Map();
 
 function pickWeightedOutcome() {
   const totalWeight = DELIVERY_OUTCOMES.reduce((sum, item) => sum + item.weight, 0);
@@ -282,36 +282,56 @@ async function emitSimulatedDelivery(matchId = DEMO_MATCH_ID) {
   });
 }
 
+async function startSimulatorAsyncGuard(matchId) {
+  await Match.updateOne(
+    { matchId, status: 'scheduled' },
+    { $set: { status: 'live' } }
+  );
+}
+
 function startSimulator(matchId = DEMO_MATCH_ID, intervalMs = DEMO_INTERVAL_MS) {
-  if (simulatorTimer) {
+  if (activeSimulators.has(matchId)) {
     return false;
   }
 
-  simulatorTimer = setInterval(async () => {
-    if (isTickRunning) return;
-    isTickRunning = true;
+  const state = { timer: null, isTickRunning: false };
+  startSimulatorAsyncGuard(matchId).catch(() => {});
+
+  state.timer = setInterval(async () => {
+    if (state.isTickRunning) return;
+    state.isTickRunning = true;
     try {
       await emitSimulatedDelivery(matchId);
     } catch (err) {
-      console.error('[Simulator Error]', err.message);
+      console.error(`[Simulator Error:${matchId}]`, err.message);
     } finally {
-      isTickRunning = false;
+      state.isTickRunning = false;
     }
   }, intervalMs);
 
+  activeSimulators.set(matchId, state);
   return true;
 }
 
-function stopSimulator() {
-  if (!simulatorTimer) return false;
-  clearInterval(simulatorTimer);
-  simulatorTimer = null;
-  isTickRunning = false;
+function stopSimulator(matchId = null) {
+  if (matchId) {
+    const state = activeSimulators.get(matchId);
+    if (!state) return false;
+    clearInterval(state.timer);
+    activeSimulators.delete(matchId);
+    return true;
+  }
+
+  if (activeSimulators.size === 0) return false;
+  for (const state of activeSimulators.values()) {
+    clearInterval(state.timer);
+  }
+  activeSimulators.clear();
   return true;
 }
 
-function isSimulatorRunning() {
-  return simulatorTimer !== null;
+function isSimulatorRunning(matchId = DEMO_MATCH_ID) {
+  return activeSimulators.has(matchId);
 }
 
 module.exports = {

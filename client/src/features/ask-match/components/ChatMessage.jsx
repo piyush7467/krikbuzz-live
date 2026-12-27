@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, CheckCheck, Copy, Info, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, CheckCheck, Compass, Copy, Info, RotateCcw } from 'lucide-react';
 import { Alert, Button } from '../../../components/ui';
 import { useAuth } from '../../../app/providers/AuthProvider';
 
@@ -224,7 +224,7 @@ export function ChatMessage({
                 className="inline-flex items-center gap-1 text-xs font-semibold mr-1"
                 style={{ color: 'var(--color-primary)' }}
               >
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <Compass className="w-3.5 h-3.5" aria-hidden="true" />
                 Suggested follow-ups
               </span>
               {item.followUps.map((fq) => (
