@@ -1,35 +1,61 @@
 @import "tailwindcss";
-@import "./tokens.css";
+@import "./theme.css";
 
 @layer base {
+  html {
+    font-size: 16px;
+  }
+
   html,
   body {
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
   }
+}
+
+.font-editorial {
+  font-family: var(--font-display);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-.surface-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+.kb-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
 }
 
-.surface-elevated {
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+.kb-surface-secondary {
+  background-color: var(--color-surface-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
 }
 
-.scoreboard-banner {
-  background:
-    radial-gradient(120% 90% at 50% 0%, rgba(16, 185, 129, 0.1) 0%, rgba(14, 22, 40, 0) 65%),
-    linear-gradient(180deg, #111c33 0%, #0d1526 100%);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-card);
+.kb-scoreboard {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-elevated);
+}
+
+.kb-divider {
+  border-color: var(--color-border);
+}
+
+.kb-divide-y > :not([hidden]) ~ :not([hidden]) {
+  border-top: 1px solid var(--color-border);
+}
+
+.kb-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }

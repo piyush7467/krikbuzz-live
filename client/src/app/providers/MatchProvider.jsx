@@ -16,6 +16,8 @@ export function MatchProvider({ matchId = DEMO_MATCH_ID, children }) {
   const [match, setMatch] = useState(null);
   const [balls, setBalls] = useState([]);
   const [chatMessages, setChatMessages] = useState([]);
+  const [teams, setTeams] = useState([]);
+  const [squads, setSquads] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [connectionStatus, setConnectionStatus] = useState(
@@ -61,16 +63,20 @@ export function MatchProvider({ matchId = DEMO_MATCH_ID, children }) {
     setLoading(true);
     setError(null);
     try {
-      const [matchesRes, ballsRes, chatRes] = await Promise.all([
+      const [matchesRes, ballsRes, chatRes, teamsRes, squadsRes] = await Promise.all([
         apiRequest('/matches'),
         apiRequest(`/matches/${matchId}/balls?since=0`),
         apiRequest(`/matches/${matchId}/chat`).catch(() => ({ messages: [] })),
+        apiRequest('/teams').catch(() => ({ teams: [] })),
+        apiRequest(`/matches/${matchId}/squads`).catch(() => null),
       ]);
 
       const found = (matchesRes.matches || []).find((m) => m.matchId === matchId) || null;
       setMatch(found);
       mergeBalls(ballsRes.balls || []);
       setChatMessages(chatRes.messages || []);
+      setTeams(teamsRes.teams || []);
+      setSquads(squadsRes);
     } catch (err) {
       setError(err.message || 'Failed to load match data');
     } finally {
@@ -193,19 +199,44 @@ export function MatchProvider({ matchId = DEMO_MATCH_ID, children }) {
     });
   }, []);
 
+  const teamMeta = useMemo(() => {
+    const map = {};
+    for (const t of teams) {
+      map[t.name] = t;
+      map[t.shortCode] = t;
+    }
+    return map;
+  }, [teams]);
+
   const value = useMemo(
     () => ({
       matchId,
       match,
       balls,
       chatMessages,
+      teams,
+      teamMeta,
+      squads,
       loading,
       error,
       connectionStatus,
       retry: loadInitialData,
       appendChatMessage,
     }),
-    [matchId, match, balls, chatMessages, loading, error, connectionStatus, loadInitialData, appendChatMessage]
+    [
+      matchId,
+      match,
+      balls,
+      chatMessages,
+      teams,
+      teamMeta,
+      squads,
+      loading,
+      error,
+      connectionStatus,
+      loadInitialData,
+      appendChatMessage,
+    ]
   );
 
   return <MatchContext.Provider value={value}>{children}</MatchContext.Provider>;

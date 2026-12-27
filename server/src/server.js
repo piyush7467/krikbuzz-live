@@ -3,6 +3,7 @@ const { env, validateProductionEnv } = require('./config/env');
 const { connectDB, disconnectDB } = require('./config/db');
 const { createApp } = require('./app');
 const { ensureDemoMatch, startSimulator, stopSimulator } = require('./simulator/demoSimulator');
+const { ensureTeamsAndPlayersSeeded } = require('./modules/teams/team.service');
 const { attachWebSocketServer } = require('./realtime/websocket.server');
 
 async function startServer() {
@@ -11,6 +12,7 @@ async function startServer() {
   if (env.mongoUri) {
     await connectDB(env.mongoUri);
     console.log('[DB] Connected to MongoDB');
+    await ensureTeamsAndPlayersSeeded();
     await ensureDemoMatch();
     startSimulator();
     console.log('[Simulator] Demo match simulator started');

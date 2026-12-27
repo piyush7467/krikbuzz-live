@@ -23,12 +23,28 @@ async function getBalls(req, res, next) {
   }
 }
 
+async function getSquads(req, res, next) {
+  try {
+    const matchId = parseMatchId(req.params.id);
+    const squads = await matchService.getMatchSquads(matchId);
+    res.status(200).json(squads);
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function simulateMatch(req, res, next) {
   try {
     const matchId = parseMatchId(req.params.id);
-    const { action } = parseSimulateBody(req.body);
+    const body = parseSimulateBody(req.body);
+    const { action } = body;
 
     await matchService.getMatchById(matchId);
+
+    if (action === 'configure') {
+      const updated = await demoSimulator.configureSimulatedMatch(matchId, body);
+      return res.status(200).json({ status: 'configured', match: updated });
+    }
 
     if (action === 'start') {
       const started = demoSimulator.startSimulator(matchId);
@@ -51,5 +67,5 @@ async function simulateMatch(req, res, next) {
   }
 }
 
-module.exports = { listMatches, getBalls, simulateMatch };
+module.exports = { listMatches, getBalls, getSquads, simulateMatch };
 

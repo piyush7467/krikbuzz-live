@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
-import { Button, Input } from '../../../components/ui';
+import { Alert, Button, Card, Input } from '../../../components/ui';
 
 export function AuthPage() {
-  const [mode, setMode] = useState('login'); // 'login' | 'signup'
+  const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,11 +35,11 @@ export function AuthPage() {
 
   return (
     <div className="max-w-md mx-auto py-6">
-      <div className="surface-card rounded-xl p-6">
-        <h1 className="text-xl font-bold text-white">
+      <Card className="p-6 sm:p-7">
+        <h1 className="text-xl font-bold" style={{ color: 'var(--color-text-primary)' }}>
           {mode === 'login' ? 'Sign in to Krikbuzz Live' : 'Create a fan account'}
         </h1>
-        <p className="text-xs text-slate-400 mt-1 mb-6">
+        <p className="text-xs mt-1 mb-6" style={{ color: 'var(--color-text-secondary)' }}>
           {mode === 'login'
             ? 'Access over predictions and live fan chat.'
             : 'Public signup creates a fan account.'}
@@ -80,11 +80,7 @@ export function AuthPage() {
             placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'}
           />
 
-          {errorMsg && (
-            <p className="text-sm text-red-400" role="alert">
-              {errorMsg}
-            </p>
-          )}
+          {errorMsg && <Alert tone="error">{errorMsg}</Alert>}
 
           <Button type="submit" disabled={submitting} className="w-full">
             {submitting
@@ -95,21 +91,25 @@ export function AuthPage() {
           </Button>
         </form>
 
-        <div className="mt-5 pt-4 border-t border-slate-800/80 text-center">
+        <div
+          style={{ borderColor: 'var(--color-border)' }}
+          className="mt-5 pt-4 border-t text-center"
+        >
           <button
             type="button"
             onClick={() => {
               setMode(mode === 'login' ? 'signup' : 'login');
               setErrorMsg('');
             }}
-            className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold min-h-[36px] px-2 cursor-pointer"
+            style={{ color: 'var(--color-primary)' }}
+            className="kb-focus text-xs font-semibold min-h-[36px] px-2 cursor-pointer hover:underline"
           >
             {mode === 'login'
               ? "Don't have an account? Sign up"
               : 'Already have an account? Sign in'}
           </button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

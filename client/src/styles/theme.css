@@ -1,0 +1,73 @@
+:root {
+  /* Core Light Palette — Warm Ivory, White & Soft Sage */
+  --color-background: #F7F8F2;
+  --color-surface: #FFFFFF;
+  --color-surface-secondary: #EFF3EA;
+  --color-surface-hover: #E7ECE1;
+
+  /* Brand — Deep Forest Green */
+  --color-primary: #176B45;
+  --color-primary-hover: #125738;
+  --color-secondary: #3D8B64;
+  --color-accent: #DCEBDD;
+  --color-accent-subtle: rgba(23, 107, 69, 0.08);
+
+  /* Text Hierarchy — Deep Charcoal Green & Muted Sage */
+  --color-text-primary: #24342B;
+  --color-text-secondary: #718078;
+  --color-text-inverse: #FFFFFF;
+
+  /* Borders */
+  --color-border: #E4EAE2;
+  --color-border-strong: #CBD6C9;
+
+  /* Semantic Status */
+  --color-success: #278653;
+  --color-success-bg: #E6F3EC;
+  --color-warning: #B98232;
+  --color-warning-bg: #F9F1E2;
+  --color-danger: #C65353;
+  --color-danger-bg: #FBEAEA;
+  --color-teal: #1D7A74;
+  --color-teal-bg: #E5F3F2;
+
+  /* Typography */
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Newsreader", Georgia, serif;
+
+  --text-display: clamp(2rem, 4vw, 3rem);
+  --text-h1: 1.5rem;
+  --text-h2: 1.125rem;
+  --text-h3: 0.9375rem;
+  --text-body: 0.875rem;
+  --text-small: 0.75rem;
+  --text-xs: 0.6875rem;
+
+  /* Spacing & Layout */
+  --container-max: 1320px;
+  --header-height: 60px;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 9999px;
+
+  /* Shadows & Focus */
+  --shadow-card: 0 4px 18px rgba(36, 52, 43, 0.05);
+  --shadow-elevated: 0 10px 28px rgba(36, 52, 43, 0.08);
+  --focus-ring: 0 0 0 2px #F7F8F2, 0 0 0 4px #176B45;
+  --transition-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

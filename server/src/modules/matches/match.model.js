@@ -23,6 +23,22 @@ const matchSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    teamACode: {
+      type: String,
+      default: 'IND',
+      uppercase: true,
+      trim: true,
+    },
+    teamBCode: {
+      type: String,
+      default: 'AUS',
+      uppercase: true,
+      trim: true,
+    },
+    playingXI: {
+      teamA: { type: [String], default: [] },
+      teamB: { type: [String], default: [] },
+    },
     status: {
       type: String,
       enum: ['scheduled', 'live', 'completed'],

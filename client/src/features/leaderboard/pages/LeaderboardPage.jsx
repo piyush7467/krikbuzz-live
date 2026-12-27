@@ -1,116 +1,153 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Award, Trophy } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Trophy } from 'lucide-react';
 import { useMatch } from '../../../app/providers/MatchProvider';
+import { useAuth } from '../../../app/providers/AuthProvider';
 import { apiRequest } from '../../../services/api';
-import { EmptyState, ErrorState, Spinner } from '../../../components/ui';
+import { Badge, Card, EmptyState, ErrorState, Select, Spinner } from '../../../components/ui';
+import { LeaderboardHero } from '../components/LeaderboardHero';
+import { LeaderboardPodium } from '../components/LeaderboardPodium';
+import { LeaderboardTable } from '../components/LeaderboardTable';
+import { PersonalPerformance } from '../components/PersonalPerformance';
+import { LeaderboardSidebar } from '../components/LeaderboardSidebar';
 
 export function LeaderboardPage() {
-  const { matchId } = useMatch();
+  const { matchId, match, teamMeta } = useMatch();
+  const { token, user } = useAuth();
+
+  const [matches, setMatches] = useState([]);
+  const [selectedMatchId, setSelectedMatchId] = useState(matchId);
   const [rows, setRows] = useState([]);
+  const [myPredictions, setMyPredictions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    apiRequest('/matches')
+      .then((res) => setMatches(res.matches || []))
+      .catch(() => {});
+  }, []);
 
   const loadLeaderboard = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await apiRequest(`/matches/${matchId}/leaderboard`);
-      setRows(data.leaderboard || []);
+      const [lbRes, predRes] = await Promise.all([
+        apiRequest(`/matches/${selectedMatchId}/leaderboard`),
+        token
+          ? apiRequest(`/matches/${selectedMatchId}/predictions/me`, { token }).catch(() => ({
+              predictions: [],
+            }))
+          : Promise.resolve({ predictions: [] }),
+      ]);
+      setRows(lbRes.leaderboard || []);
+      setMyPredictions(predRes.predictions || []);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, [matchId]);
+  }, [selectedMatchId, token]);
 
   useEffect(() => {
     loadLeaderboard();
   }, [loadLeaderboard]);
 
-  if (loading) return <Spinner label="Loading leaderboard..." />;
-  if (error) return <ErrorState message={error} onRetry={loadLeaderboard} />;
-
-  const topThree = rows.slice(0, 3);
-
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-white">Leaderboard</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Live match prediction standings</p>
-        </div>
-        <span className="tabular-nums text-xs text-slate-400">{rows.length} ranked fans</span>
-      </div>
+    <div className="space-y-6">
+      <LeaderboardHero />
 
-      {rows.length === 0 ? (
-        <div className="surface-card rounded-xl">
-          <EmptyState
-            icon={Trophy}
-            title="No rankings yet"
-            description="Rankings appear once fans submit predictions and overs complete."
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Main Leaderboard (~75%) */}
+        <div className="lg:col-span-9 space-y-5 min-w-0">
+          <PersonalPerformance
+            user={user}
+            myPredictions={myPredictions}
+            leaderboardRows={rows}
           />
-        </div>
-      ) : (
-        <>
-          {/* Highlighted Top 3 */}
-          <section aria-label="Top three predictors" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {topThree.map((entry) => (
-              <div
-                key={entry.userId}
-                className={`rounded-xl p-4 border ${
-                  entry.rank === 1
-                    ? 'scoreboard-banner border-emerald-500/40'
-                    : 'surface-card'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="tabular-nums text-xs font-bold uppercase tracking-wider text-emerald-400">
-                    Rank #{entry.rank}
-                  </span>
-                  <Award
-                    className={`w-4 h-4 ${
-                      entry.rank === 1 ? 'text-emerald-400' : 'text-slate-400'
-                    }`}
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="text-sm font-semibold text-white truncate">{entry.name}</div>
-                <div className="tabular-nums text-2xl font-extrabold text-white mt-1">
-                  {entry.points}{' '}
-                  <span className="text-xs font-normal text-slate-400">pts</span>
-                </div>
-              </div>
-            ))}
-          </section>
 
-          {/* Responsive Ranking Table */}
-          <section aria-label="Full standings" className="surface-card rounded-xl overflow-hidden">
-            <div className="grid grid-cols-12 px-4 py-2.5 border-b border-slate-800/80 bg-[#0B1222]/80 text-[11px] uppercase tracking-wider font-semibold text-slate-400">
-              <span className="col-span-2">Rank</span>
-              <span className="col-span-7">Fan</span>
-              <span className="col-span-3 text-right">Points</span>
-            </div>
-            <ol className="divide-y divide-slate-800/60">
-              {rows.map((entry) => (
-                <li
-                  key={entry.userId}
-                  className="grid grid-cols-12 px-4 py-3 items-center hover:bg-[#142038]/50 transition-colors"
+          <Card className="overflow-hidden">
+            {/* Controls Header */}
+            <div
+              style={{ borderColor: 'var(--color-border)' }}
+              className="px-4 sm:px-5 py-3 border-b flex flex-wrap items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-2">
+                <Badge tone="live">Current Match</Badge>
+                <span
+                  className="tabular-nums text-xs font-medium"
+                  style={{ color: 'var(--color-text-secondary)' }}
                 >
-                  <span className="col-span-2 tabular-nums text-sm font-bold text-slate-300">
-                    #{entry.rank}
+                  {rows.length} {rows.length === 1 ? 'ranked fan' : 'ranked fans'}
+                </span>
+              </div>
+
+              {matches.length > 1 ? (
+                <div className="w-full sm:w-64">
+                  <Select
+                    id="leaderboard-match-select"
+                    aria-label="Select match leaderboard"
+                    value={selectedMatchId}
+                    onChange={(e) => setSelectedMatchId(e.target.value)}
+                  >
+                    {matches.map((m) => (
+                      <option key={m.matchId} value={m.matchId}>
+                        {m.teamA} vs {m.teamB} ({m.matchId})
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              ) : (
+                match && (
+                  <span
+                    className="text-xs font-semibold"
+                    style={{ color: 'var(--color-text-primary)' }}
+                  >
+                    {match.teamA} vs {match.teamB}
                   </span>
-                  <span className="col-span-7 text-sm font-medium text-slate-100 truncate pr-2">
-                    {entry.name}
-                  </span>
-                  <span className="col-span-3 text-right tabular-nums text-sm font-bold text-emerald-400">
-                    {entry.points}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </>
-      )}
+                )
+              )}
+            </div>
+
+            {loading ? (
+              <Spinner label="Loading leaderboard..." />
+            ) : error ? (
+              <div className="p-4">
+                <ErrorState message={error} onRetry={loadLeaderboard} />
+              </div>
+            ) : rows.length === 0 ? (
+              <EmptyState
+                icon={Trophy}
+                title="No rankings yet"
+                description="Rankings appear once fans submit predictions and overs complete."
+                action={
+                  <Link
+                    to="/predictions"
+                    style={{
+                      backgroundColor: 'var(--color-primary)',
+                      color: 'var(--color-text-inverse)',
+                      borderRadius: 'var(--radius-sm)',
+                    }}
+                    className="kb-focus min-h-[40px] inline-flex items-center px-4 text-xs font-semibold hover:opacity-90"
+                  >
+                    Make First Prediction
+                  </Link>
+                }
+              />
+            ) : (
+              <>
+                <LeaderboardPodium rows={rows} currentUserId={user?.id} />
+                <LeaderboardTable rows={rows} currentUserId={user?.id} />
+              </>
+            )}
+          </Card>
+        </div>
+
+        {/* Right Sidebar (~25%) */}
+        <div className="lg:col-span-3 min-w-0">
+          <LeaderboardSidebar match={match} teamMeta={teamMeta} />
+        </div>
+      </div>
     </div>
   );
 }

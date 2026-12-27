@@ -15,7 +15,11 @@ const sinceQuerySchema = z
 
 const simulateBodySchema = z
   .object({
-    action: z.enum(['step', 'start', 'stop']).default('step'),
+    action: z.enum(['step', 'start', 'stop', 'configure']).default('step'),
+    teamACode: z.string().trim().min(2).max(5).optional(),
+    teamBCode: z.string().trim().min(2).max(5).optional(),
+    teamAXI: z.array(z.string().trim().min(1)).max(11).optional(),
+    teamBXI: z.array(z.string().trim().min(1)).max(11).optional(),
   })
   .default({ action: 'step' });
 

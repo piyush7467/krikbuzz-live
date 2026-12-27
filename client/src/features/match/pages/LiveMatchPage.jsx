@@ -8,7 +8,7 @@ import { CommentaryFeed } from '../components/CommentaryFeed';
 import { MatchSidebar } from '../components/MatchSidebar';
 
 export function LiveMatchPage() {
-  const { match, balls, loading, error, retry } = useMatch();
+  const { match, balls, teams, teamMeta, squads, loading, error, retry } = useMatch();
 
   const stats = useMemo(() => computeLiveMatchStats(match, balls), [match, balls]);
 
@@ -42,14 +42,14 @@ export function LiveMatchPage() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <div className="lg:col-span-8 space-y-5 min-w-0">
-        <ScoreboardHero match={match} balls={balls} stats={stats} />
-        <CommentaryFeed balls={balls} stats={stats} />
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="lg:col-span-8 space-y-6 min-w-0">
+        <ScoreboardHero match={match} balls={balls} stats={stats} teamMeta={teamMeta} />
+        <CommentaryFeed match={match} balls={balls} stats={stats} squads={squads} />
       </div>
 
       <div className="lg:col-span-4 min-w-0">
-        <MatchSidebar match={match} stats={stats} />
+        <MatchSidebar match={match} stats={stats} teams={teams} onConfigured={retry} />
       </div>
     </div>
   );
